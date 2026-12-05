@@ -11,6 +11,20 @@
 
 char *argv[] = {"sh", 0};
 
+static void
+create_device(char *path, short major, short minor)
+{
+  struct stat st;
+
+  if (stat(path, &st) >= 0)
+    return;
+
+  if (mknod(path, major, minor) < 0) {
+    printf("init: mknod %s failed\n", path);
+    exit(1);
+  }
+}
+
 int
 main(void)
 {
@@ -22,6 +36,11 @@ main(void)
   }
   dup(0); // stdout
   dup(0); // stderr
+
+  create_device("null", PSEUDO, PSEUDO_NULL);
+  create_device("zero", PSEUDO, PSEUDO_ZERO);
+  create_device("nullstat", PSEUDO, PSEUDO_NULLSTAT);
+  create_device("rtc", RTC, 0);
 
   for (;;) {
     printf("init: starting sh\n");

@@ -27,6 +27,8 @@ main()
     binit();            // buffer cache
     iinit();            // inode table
     fileinit();         // file table
+    pseudo_init();      // null, zero, and nullstat devices
+    rtcinit();          // goldfish RTC
     virtio_disk_init(); // emulated hard disk
     userinit();         // first user process
 

@@ -6,6 +6,7 @@ struct file {
   struct pipe *pipe; // FD_PIPE
   struct inode *ip;  // FD_INODE and FD_DEVICE
   uint off;          // FD_INODE
+  short minor;
   short major;       // FD_DEVICE
 };
 
@@ -31,10 +32,16 @@ struct inode {
 
 // map major device number to device functions.
 struct devsw {
-  int (*read)(int, uint64, int);
-  int (*write)(int, uint64, int);
+  int (*read)(int, uint64, int, int);
+  int (*write)(int, uint64, int, int);
 };
 
 extern struct devsw devsw[];
 
 #define CONSOLE 1
+#define PSEUDO  2
+#define RTC     3
+
+#define PSEUDO_NULL     0
+#define PSEUDO_ZERO     1
+#define PSEUDO_NULLSTAT 2
