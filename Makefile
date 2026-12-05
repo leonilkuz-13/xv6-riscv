@@ -5,6 +5,8 @@ OBJS = \
   $K/entry.o \
   $K/start.o \
   $K/console.o \
+  $K/pseudo.o \
+  $K/rtc.o \
   $K/printk.o \
   $K/uart.o \
   $K/kalloc.o \
@@ -54,6 +56,7 @@ endif
 
 QEMU = qemu-system-riscv64
 MIN_QEMU_VERSION = 7.2
+RTC ?= base=localtime
 
 CC = $(TOOLPREFIX)gcc
 LD = $(TOOLPREFIX)ld
@@ -131,9 +134,11 @@ mkfs/mkfs: mkfs/mkfs.c $K/fs.h $K/param.h
 
 UPROGS=\
 	$U/_cat\
+	$U/_date\
 	$U/_echo\
 	$U/_forktest\
 	$U/_grep\
+	$U/_hexdump\
 	$U/_init\
 	$U/_kill\
 	$U/_ln\
@@ -176,6 +181,7 @@ endif
 
 QEMUOPTS = -machine virt -bios none -kernel $K/kernel -m 128M -smp $(CPUS) -nographic
 QEMUOPTS += -global virtio-mmio.force-legacy=false
+QEMUOPTS += -rtc $(RTC)
 QEMUOPTS += -drive file=fs.img,if=none,format=raw,id=x0
 QEMUOPTS += -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
 
